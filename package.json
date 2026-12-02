@@ -9,7 +9,8 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "nodeunit ./tests/*test.js && nodeunit ./tests/boleto/bancos/*test.js && nodeunit ./tests/boleto/*test.js",
+    "test": "node ./scripts/run-tests.js",
+    "test:pdf": "nodeunit ./tests/pdf-helpers-test.js",
     "lint": "eslint .",
     "gerarBradesco": "node ./examples/gerar-boleto-bradesco.js",
     "gerarCecred": "node ./examples/gerar-boleto-cecred.js",

@@ -1,20 +1,4 @@
 const { Bancos, Boletos, streamToPromise } = require('../lib/index');
-const QrCode = require('qrcode');
-
-async function gerarQrCodePix(emv) {
-  try {
-    const qrCodeDataURL = await QrCode.toDataURL(emv, {
-      errorCorrectionLevel: 'M',
-      type: 'image/png',
-      width: 300,
-      margin: 1,
-    });
-    return qrCodeDataURL;
-  } catch (err) {
-    console.error('Erro ao gerar QR Code:', err);
-    return null;
-  }
-}
 
 gerarBoletoBanrisul();
 
@@ -35,7 +19,9 @@ async function gerarBoletoBanrisul() {
     locaisDePagamento: [
       'Pagável em qualquer banco até o vencimento',
     ],
-    informativo: [''],
+    informativo: [
+      'Use o QR Code ou o copia e cola para pagar via PIX.',
+    ],
     instrucoes: [
       'Após o vencimento Mora dia R$ 1,00',
       'Após o vencimento, multa de 2%',
@@ -76,17 +62,22 @@ async function gerarBoletoBanrisul() {
     }
   };
 
-  if (boleto.boleto.pixQrCode) {
-    boleto.boleto.imagemQrCode = await gerarQrCodePix(boleto.boleto.pixQrCode);
-  }
-
   const novoBoleto = new Boletos(boleto);
   novoBoleto.gerarBoleto();
 
-  novoBoleto.pdfFile().then(async ({ stream }) => {
-    // ctx.res.set('Content-type', 'application/pdf');	
-    await streamToPromise(stream);
-  }).catch((error) => {
-    return error;
-  });
+  // Boleto completo (exercita bloco PIX declarativo)
+  await novoBoleto
+    .pdfFile(undefined, './tmp/boletos', 'boleto-banrisul')
+    .then(async ({ stream }) => {
+      await streamToPromise(stream);
+      console.log('Gerado: tmp/boletos/boleto-banrisul.pdf');
+    });
+
+  // Carnê (mesmo payload)
+  await novoBoleto
+    .pdfFile('carne', './tmp/boletos', 'carne-banrisul')
+    .then(async ({ stream }) => {
+      await streamToPromise(stream);
+      console.log('Gerado: tmp/boletos/carne-banrisul.pdf');
+    });
 }

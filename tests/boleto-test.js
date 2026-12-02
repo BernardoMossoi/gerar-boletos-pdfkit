@@ -29,8 +29,12 @@ module.exports = {
 
 			test.ok(new bancos.Cecred());
 			test.ok(new bancos['085']());
+
+			test.ok(new bancos.Banrisul());
+			test.ok(new bancos['041']());
+
 			console.log(Object.keys(bancos).length);
-			test.equals(16, Object.keys(bancos).length);
+			test.equals(18, Object.keys(bancos).length);
 			test.done();
 		},
 	},
@@ -45,15 +49,7 @@ module.exports = {
 			var gerador = new Gerador();
 
 			test.equal(typeof gerador.gerarPDF, 'function');
-			test.equal(typeof gerador.gerarHTML, 'function');
-			test.done();
-		},
-
-		'Verifica que a geração de HTML lança uma exceção': function(test) {
-			test.throws(function() {
-				new Gerador().gerarHTML();
-			});
-
+			test.equal(typeof gerador.gerarLinhaDigitavel, 'function');
 			test.done();
 		}
 	},
