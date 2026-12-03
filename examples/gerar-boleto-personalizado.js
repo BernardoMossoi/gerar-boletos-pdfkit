@@ -5,13 +5,13 @@ const { Bancos, Boletos, streamToPromise } = require('../lib/index');
 gerarBoletoPersonalizado();
 
 async function gerarBoletoPersonalizado() {
-  const bannerPath = path.join(
-    __dirname,
-    '../lib/boleto/bancos/logotipos/banrisul.png'
-  );
+  const cabecalhoPath = path.join(__dirname, 'assets/cabecalho-domper.jpg');
+  const rodapePath = path.join(__dirname, 'assets/rodape-domper.jpg');
   const cabecalhoImagem =
-    'data:image/png;base64,' + fs.readFileSync(bannerPath).toString('base64');
-  const rodapeImagem = cabecalhoImagem;
+    'data:image/jpeg;base64,' +
+    fs.readFileSync(cabecalhoPath).toString('base64');
+  const rodapeImagem =
+    'data:image/jpeg;base64,' + fs.readFileSync(rodapePath).toString('base64');
 
   const boleto = {
     banco: new Bancos.Banrisul(),

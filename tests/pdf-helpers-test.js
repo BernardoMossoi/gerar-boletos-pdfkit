@@ -28,6 +28,8 @@ const { buildPersonalizadoRodape } = require('../lib/pdf/layouts/personalizado-r
 const {
   interpolarTexto,
   resolveImagem,
+  getImageSize,
+  scaleImageSize,
   TEXTO_PADRAO,
 } = require('../lib/pdf/personalizacao');
 const Itau = require('../lib/boleto/bancos/itau');
@@ -550,9 +552,29 @@ module.exports = {
       test.done();
     },
 
+    'getImageSize e scaleImageSize respeitam proporção': function (test) {
+      const tiny = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64'
+      );
+      const size = getImageSize(tiny);
+      test.equal(size.width, 1);
+      test.equal(size.height, 1);
+
+      const scaled = scaleImageSize(1024, 202, 555, 120);
+      test.ok(scaled.width <= 555);
+      test.ok(scaled.height <= 120);
+      test.ok(Math.abs(scaled.width / scaled.height - 1024 / 202) < 0.05);
+      test.done();
+    },
+
     'buildPersonalizadoCarta retorna imagem, texto e bottomY': function (test) {
+      const tiny = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64'
+      );
       const carta = buildPersonalizadoCarta({
-        cabecalhoImagem: Buffer.from([1, 2, 3]),
+        cabecalhoImagem: tiny,
         texto: 'Olá, cliente.',
         left: 30,
         right: 565,
@@ -566,6 +588,9 @@ module.exports = {
         return op.type === 'text' && op.text === 'Olá, cliente.';
       }));
       test.ok(carta.coords.bottomY > carta.coords.topY);
+      test.ok(!carta.ops.some(function (op) {
+        return op.text === 'PAGUE COM PIX';
+      }));
       test.done();
     },
 
@@ -803,6 +828,7 @@ module.exports = {
         left: 20,
         right: 575,
         cor: 'black',
+        qrCodeBuffer: Buffer.from([1, 2, 3]),
       });
       test.ok(ficha.ops.length > 20);
       test.ok(
@@ -815,6 +841,16 @@ module.exports = {
           return (
             op.text === 'Autenticação Mecânica - Ficha de Compensação'
           );
+        })
+      );
+      test.ok(
+        ficha.ops.some(function (op) {
+          return op.type === 'image' && op.options && op.options.width === 72;
+        })
+      );
+      test.ok(
+        ficha.ops.some(function (op) {
+          return op.text === 'PIX';
         })
       );
       test.done();
