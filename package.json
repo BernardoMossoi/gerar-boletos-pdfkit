@@ -1,6 +1,6 @@
 {
   "name": "gerar-boletos-pdfkit",
-  "version": "1.5.8",
+  "version": "1.5.9",
   "description": "Gerar boletos para vários bancos",
   "main": "lib/index.js",
   "directories": {
